@@ -54,7 +54,7 @@ jobs:
 
       - name: Install Node dependencies & build site
         run: |
-          npm install --legacy-peer-depseps
+          npm install --legacy-peer-deps
           npm run build
 
       - name: Configure Pages
