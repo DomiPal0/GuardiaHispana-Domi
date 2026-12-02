@@ -50,11 +50,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install Node dependencies & build site
         run: |
-          npm install
+          npm install → npm install --legacy-peer-deps
           npm run build
 
       - name: Configure Pages
