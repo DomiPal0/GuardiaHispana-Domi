@@ -1,0 +1,6 @@
+{
+  "name": "GUARDIA HISPANA · Archivo de Guerras",
+  "description": "Archivo histórico de guerras y sala táctica de la alianza Guardia Hispana (DomiStats #1237184), con estadísticas interactivas, historial completo y generador de asignaciones para WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
