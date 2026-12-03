@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-01 21:36 UTC",
+  "updated_at": "2026-12-03 03:00 UTC",
   "warSize": "15v15",
   "players": [
     {
       "id": "morfeo",
       "name": "MORFEO",
-      "objective": ""
+      "objective": "1, 8"
     },
     {
       "id": "barri",
@@ -15,7 +15,7 @@
     {
       "id": "kukoman",
       "name": "Kukoman",
-      "objective": ""
+      "objective": "7, esperar"
     },
     {
       "id": "ciudad-emi-2",
@@ -25,12 +25,12 @@
     {
       "id": "marcelus",
       "name": "Marcelus",
-      "objective": ""
+      "objective": "espiar 1, 8"
     },
     {
       "id": "yesanubis",
       "name": "Yesanubis",
-      "objective": ""
+      "objective": "3, 9"
     },
     {
       "id": "froxee",
@@ -60,12 +60,12 @@
     {
       "id": "theboss",
       "name": "ThebosS",
-      "objective": ""
+      "objective": "4, 5"
     },
     {
       "id": "nancho",
       "name": "nancho",
-      "objective": ""
+      "objective": "6, 10"
     },
     {
       "id": "kirito-uchiha",
@@ -100,7 +100,7 @@
     {
       "id": "el-pura-vida",
       "name": "EL PURA VIDA!!!",
-      "objective": ""
+      "objective": "esperar"
     },
     {
       "id": "super-val",
@@ -120,7 +120,7 @@
     {
       "id": "paolo98",
       "name": "Paolo98",
-      "objective": ""
+      "objective": "7, 12"
     },
     {
       "id": "gengiskan",
@@ -132,5 +132,16 @@
       "name": "Tharkam",
       "objective": ""
     }
-  ]
+  ],
+  "selectedIds": [
+    "morfeo",
+    "kukoman",
+    "yesanubis",
+    "marcelus",
+    "theboss",
+    "nancho",
+    "paolo98",
+    "el-pura-vida"
+  ],
+  "showOnlySelected": true
 }
