@@ -41,9 +41,6 @@ const SIZE_OPTIONS = [
   '20 v 20',
   '25 v 25',
   '30 v 30',
-  '40 v 40',
-  '50 v 50',
-  '—',
 ];
 
 function parseSignedGlory(raw: string): number {
@@ -168,7 +165,7 @@ export function WarHistoryTab({
     setEditingKey(getRowKey(war));
     setDraftStarsLeft(war.stars[0] === '—' ? '' : war.stars[0] || '');
     setDraftStarsRight(war.stars[1] === '—' ? '' : war.stars[1] || '');
-    setDraftSize(war.size || '15 v 15');
+    setDraftSize(SIZE_OPTIONS.includes(war.size) ? war.size : '15 v 15');
     setSaveFeedback(null);
     if (!isGitHubReady) {
       onOpenGitHubModal();
