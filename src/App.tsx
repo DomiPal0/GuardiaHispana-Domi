@@ -3,12 +3,14 @@ import { KeyRound } from 'lucide-react';
 import warsSnapshotRaw from '../data/wars.json';
 import warPlanRaw from '../data/war-plan.json';
 import { Header } from './components/Header';
+import { GitHubAuthModal } from './components/GitHubAuthModal';
 import { WarHistoryTab } from './components/WarHistoryTab';
 import { WarRoomTab } from './components/WarRoomTab';
 import type { AppTab, WarEntry, WarPlan, WarsSnapshot } from './types';
 import {
   clearGitHubToken,
   commitWarEditToGitHub,
+  commitWarPlanToGitHub,
   loadGitHubConfig,
   saveGitHubConfig,
   type GitHubConfig,
@@ -52,6 +54,13 @@ function loadStoredPlan(): WarPlan {
     if (!Array.isArray(parsed.players) || parsed.players.length === 0) {
       return defaultPlan;
     }
+    if (
+      defaultPlan.updated_at &&
+      parsed.updated_at &&
+      defaultPlan.updated_at > parsed.updated_at
+    ) {
+      return defaultPlan;
+    }
     return {
       ...parsed,
       players: deduplicatePlayers(parsed.players),
@@ -74,7 +83,9 @@ export default function App() {
   );
   const [showGitHubModal, setShowGitHubModal] = useState(false);
 
-  const hasGitHubToken = Boolean(githubConfig.token.trim());
+  const hasGitHubToken = Boolean(
+    githubConfig.verified && githubConfig.token.trim()
+  );
 
   useEffect(() => {
     try {
@@ -140,6 +151,13 @@ export default function App() {
     setGithubConfig(clearGitHubToken());
   };
 
+  const handleSyncPlanToGitHub = async (nextPlan: WarPlan) => {
+    await commitWarPlanToGitHub({
+      config: githubConfig,
+      plan: nextPlan,
+    });
+  };
+
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#0c0a12] text-[#f4f1f8]">
       <Header activeTab={activeTab} onTabChange={setActiveTab} />
@@ -159,34 +177,46 @@ export default function App() {
             onYearFilterChange={setYearFilter}
             onResetFilters={handleResetFilters}
             githubConfig={githubConfig}
-            onChangeGitHubConfig={setGithubConfig}
-            onClearGitHubToken={handleClearGitHubToken}
             onSaveWarEdit={handleSaveWarEdit}
-            showGitHubModal={showGitHubModal}
             onOpenGitHubModal={() => setShowGitHubModal(true)}
-            onCloseGitHubModal={() => setShowGitHubModal(false)}
           />
         ) : (
-          <WarRoomTab plan={warPlan} onChangePlan={setWarPlan} />
+          <WarRoomTab
+            plan={warPlan}
+            onChangePlan={setWarPlan}
+            isEditor={hasGitHubToken}
+            onSyncPlanToGitHub={handleSyncPlanToGitHub}
+          />
         )}
       </main>
 
+      <GitHubAuthModal
+        open={showGitHubModal}
+        config={githubConfig}
+        onAuthenticated={(verifiedConfig) => setGithubConfig(verifiedConfig)}
+        onLogout={handleClearGitHubToken}
+        onClose={() => setShowGitHubModal(false)}
+      />
+
       <footer className="border-t border-[#262038] bg-[#100d18] py-4 sm:py-5">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 text-xs text-[#857ca1] sm:px-6 lg:px-8">
-          <div className="flex min-w-0 flex-col gap-0.5 text-left sm:flex-row sm:items-center sm:gap-2.5">
-            <span className="font-medium text-[#a69ec0]">GUARDIA HISPANA</span>
-            <span className="hidden text-[#3a2f56] sm:inline">·</span>
-            <span className="font-mono tabular-nums">
-              {snapshot.wars.length} guerras archivadas
-            </span>
-          </div>
+        <div
+          className={`mx-auto flex max-w-7xl items-center gap-3 px-4 text-xs text-[#857ca1] sm:px-6 lg:px-8 ${
+            activeTab === 'historial' ? 'justify-between' : 'justify-end'
+          }`}
+        >
+          {activeTab === 'historial' && (
+            <div className="flex min-w-0 flex-col gap-0.5 text-left sm:flex-row sm:items-center sm:gap-2.5">
+              <span className="font-medium text-[#a69ec0]">GUARDIA HISPANA</span>
+              <span className="hidden text-[#3a2f56] sm:inline">·</span>
+              <span className="font-mono tabular-nums">
+                {snapshot.wars.length} guerras archivadas
+              </span>
+            </div>
+          )}
 
           <button
             type="button"
-            onClick={() => {
-              setActiveTab('historial');
-              setShowGitHubModal(true);
-            }}
+            onClick={() => setShowGitHubModal(true)}
             className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
               hasGitHubToken
                 ? 'border-[#34d399]/50 bg-[#14111e] text-[#34d399] hover:border-[#34d399]'
