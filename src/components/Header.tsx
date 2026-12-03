@@ -20,9 +20,14 @@ export function Header({ activeTab, onTabChange }: HeaderProps) {
             referrerPolicy="no-referrer"
             className="h-[55px] w-[55px] shrink-0 rounded-md border border-[#3a2f56] object-cover"
           />
-          <span className="h-[30px] w-[250px] truncate font-display text-[18px] font-bold tracking-wider text-[#f4f1f8]">
-            GUARDIA HISPANA
-          </span>
+          <div className="flex min-w-0 w-[250px] flex-col justify-center">
+            <span className="truncate font-display text-[18px] leading-tight font-bold tracking-wider text-[#f4f1f8]">
+              GUARDIA HISPANA
+            </span>
+            <span className="truncate text-xs leading-tight font-medium tracking-wide text-[#e5b84b]">
+              Con fuerza y fe!
+            </span>
+          </div>
         </div>
 
         <button
