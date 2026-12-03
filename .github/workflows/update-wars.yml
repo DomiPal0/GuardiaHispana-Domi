@@ -34,14 +34,13 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Refresh Guardia Hispana wars & alliance stats from DomiStats
-        continue-on-error: true
         run: python scripts/update_wars.py
 
       - name: Commit updated DomiStats snapshot
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/wars.json data/war-plan.json
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/wars.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: actualizar historial de guerras desde DomiStats (1237184)"
             git push
