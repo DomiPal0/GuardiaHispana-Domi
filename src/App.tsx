@@ -11,8 +11,10 @@ import {
   clearGitHubToken,
   commitWarEditToGitHub,
   commitWarPlanToGitHub,
+  GitHubAuthInvalidError,
   loadGitHubConfig,
   saveGitHubConfig,
+  verifyGitHubEditorAccess,
   type GitHubConfig,
 } from './utils/githubSync';
 
@@ -98,6 +100,29 @@ export default function App() {
   useEffect(() => {
     saveGitHubConfig(githubConfig);
   }, [githubConfig]);
+
+  useEffect(() => {
+    const initial = loadGitHubConfig();
+    if (!initial.verified || !initial.token) return;
+    let active = true;
+    verifyGitHubEditorAccess({
+      token: initial.token,
+      repo: initial.repo,
+      branch: initial.branch,
+      path: initial.path,
+    })
+      .then((verified) => {
+        if (active) setGithubConfig(verified);
+      })
+      .catch((err) => {
+        if (active && err instanceof GitHubAuthInvalidError) {
+          setGithubConfig(clearGitHubToken());
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredWars = useMemo<WarEntry[]>(() => {
     const q = search.trim().toLowerCase();
