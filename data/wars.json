@@ -1,12 +1,156 @@
 {
-  "updated_at": "2026-11-18 23:00 UTC",
+  "updated_at": "2026-12-03 00:42 UTC",
   "refresh_pages": 1,
   "alliance": {
-    "glory": "15,668",
-    "rank": "#494",
-    "division": "Iconic #359"
+    "glory": "16,425",
+    "rank": "#463",
+    "division": "Iconic #304"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs König(s)krieger",
+      "date": "2026/12/01",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#477",
+        "glory": "16,128",
+        "division": "Iconic #318"
+      },
+      "right": {
+        "name": "König(s)krieger",
+        "rank": "#964",
+        "glory": "12,791",
+        "division": "Prestigious #411"
+      },
+      "result": "144",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Bulgaria New",
+      "date": "2026/11/29",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#511",
+        "glory": "15,984",
+        "division": "Iconic #355"
+      },
+      "right": {
+        "name": "Bulgaria New",
+        "rank": "#400",
+        "glory": "16,444",
+        "division": "Iconic #244"
+      },
+      "result": "303",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "Close War"
+    },
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Sanfrantokyo",
+      "date": "2026/11/27",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#500",
+        "glory": "15,681",
+        "division": "Iconic #349"
+      },
+      "right": {
+        "name": "Sanfrantokyo",
+        "rank": "#194",
+        "glory": "19,271",
+        "division": "Iconic #43"
+      },
+      "result": "-40",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs APEX LEGION",
+      "date": "2026/11/24",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#477",
+        "glory": "15,721",
+        "division": "Iconic #331"
+      },
+      "right": {
+        "name": "APEX LEGION",
+        "rank": "#363",
+        "glory": "17,234",
+        "division": "Iconic #217"
+      },
+      "result": "-107",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs United Nations",
+      "date": "2026/11/22",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#462",
+        "glory": "15,828",
+        "division": "Iconic #321"
+      },
+      "right": {
+        "name": "United Nations",
+        "rank": "#242",
+        "glory": "18,517",
+        "division": "Iconic #101"
+      },
+      "result": "-65",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "Close War"
+    },
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Czech - Slovak",
+      "date": "2026/11/20",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#484",
+        "glory": "15,893",
+        "division": "Iconic #348"
+      },
+      "right": {
+        "name": "Czech - Slovak",
+        "rank": "#573",
+        "glory": "14,770",
+        "division": "Prestigious #48"
+      },
+      "result": "225",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs TÜRKİYE",
