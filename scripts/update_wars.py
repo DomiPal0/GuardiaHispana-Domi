@@ -13,27 +13,15 @@ URL = f"https://domistats.com/alliance_wars/{ALLIANCE_ID}"
 ALLIANCE_URL = f"https://domistats.com/alliance/{ALLIANCE_ID}"
 SOURCE_PAGE_COUNT = 1
 HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-    ),
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
+    "User-Agent": "Mozilla/5.0 (compatible; GuardiaHispanaWarArchive/1.0; scheduled public-page reader)",
     "Cache-Control": "no-cache",
 }
 
 
 def build_http_session():
-    try:
-        import cloudscraper  # type: ignore
+    import requests
 
-        session = cloudscraper.create_scraper(
-            browser={"browser": "chrome", "platform": "windows", "mobile": False}
-        )
-    except Exception:
-        import requests
-
-        session = requests.Session()
+    session = requests.Session()
     session.headers.update(HEADERS)
     return session
 
@@ -361,7 +349,7 @@ def main() -> None:
         recent_wars = fetch_wars()
         wars = merge_history(recent_wars, existing["wars"])
         try:
-            fetched_alliance, fetched_players = fetch_alliance_info()
+            fetched_alliance, _ = fetch_alliance_info()
             if alliance_info:
                 alliance_info = {
                     "glory": fetched_alliance["glory"]
@@ -379,14 +367,9 @@ def main() -> None:
         except Exception as exc:
             print(f"Warning: could not refresh alliance overview from {ALLIANCE_URL}: {exc}")
         updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-        sync_war_plan(fetched_players, updated_at)
 
     write_snapshot(wars, updated_at, alliance_info)
-    print(
-        f"Updated data/wars.json with {len(wars)} wars"
-        + (f" and {len(fetched_players)} roster players" if fetched_players else "")
-        + f"; timestamp: {updated_at}"
-    )
+    print(f"Updated data/wars.json with {len(wars)} wars; timestamp: {updated_at}")
 
 
 if __name__ == "__main__":
