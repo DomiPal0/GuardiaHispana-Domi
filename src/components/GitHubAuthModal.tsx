@@ -17,7 +17,6 @@ export function GitHubAuthModal({
   onLogout,
   onClose,
 }: GitHubAuthModalProps) {
-  const [draftUsername, setDraftUsername] = useState(config.username);
   const [draftToken, setDraftToken] = useState(config.token);
   const [draftRepo, setDraftRepo] = useState(config.repo);
   const [draftBranch, setDraftBranch] = useState(config.branch);
@@ -26,13 +25,12 @@ export function GitHubAuthModal({
 
   useEffect(() => {
     if (!open) return;
-    setDraftUsername(config.username);
     setDraftToken(config.token);
     setDraftRepo(config.repo);
     setDraftBranch(config.branch);
     setErrorText(null);
     setVerifying(false);
-  }, [open, config.username, config.token, config.repo, config.branch]);
+  }, [open, config.token, config.repo, config.branch]);
 
   if (!open) return null;
 
@@ -42,7 +40,6 @@ export function GitHubAuthModal({
     setVerifying(true);
     try {
       const verified = await verifyGitHubEditorAccess({
-        username: draftUsername,
         token: draftToken,
         repo: draftRepo,
         branch: draftBranch,
@@ -54,7 +51,7 @@ export function GitHubAuthModal({
       setErrorText(
         err instanceof Error
           ? err.message
-          : 'No se pudo verificar el usuario y token en GitHub.'
+          : 'No se pudo verificar el token en GitHub.'
       );
     } finally {
       setVerifying(false);
@@ -78,11 +75,11 @@ export function GitHubAuthModal({
               Ingresar a Modo Edición (GitHub)
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-[#a69ec0]">
-              Ingresa tu usuario de GitHub y un token personal válido con permiso{' '}
+              Ingresa un token personal de GitHub válido con permiso{' '}
               <span className="font-mono text-[#c4b5fd]">
                 Contents: Read &amp; Write
               </span>
-              . Las credenciales se validan directamente con GitHub antes de activar la edición.
+              . El token se valida directamente con GitHub antes de activar la edición.
             </p>
           </div>
           <button
@@ -99,38 +96,18 @@ export function GitHubAuthModal({
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#34d399]/40 bg-[#34d399]/10 px-3 py-2 text-xs text-[#34d399]">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span className="min-w-0 break-words">
-              Sesión verificada como{' '}
-              <strong className="font-mono">@{config.username}</strong> en{' '}
-              <span className="font-mono">{config.repo}</span>
+              Sesión verificada
+              {config.accountLogin ? (
+                <>
+                  {' '}como <strong className="font-mono">@{config.accountLogin}</strong>
+                </>
+              ) : null}{' '}
+              en <span className="font-mono">{config.repo}</span>
             </span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <div>
-            <label
-              htmlFor="github-username-input"
-              className="block text-xs font-medium text-[#a69ec0]"
-            >
-              Usuario de GitHub <span className="text-[#fb7185]">*</span>
-            </label>
-            <input
-              id="github-username-input"
-              type="text"
-              autoComplete="username"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              value={draftUsername}
-              onChange={(e) => {
-                setDraftUsername(e.target.value);
-                if (errorText) setErrorText(null);
-              }}
-              placeholder="ej. DomiPal0"
-              className="touch-manipulation mt-1 w-full min-w-0 rounded-xl border border-[#262038] bg-[#0c0a12] px-3 py-2 font-mono text-base text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none sm:text-xs"
-            />
-          </div>
-
           <div>
             <label
               htmlFor="github-token-input"
@@ -221,11 +198,11 @@ export function GitHubAuthModal({
                 }}
                 className="rounded-xl border border-[#262038] px-3 py-2 text-xs font-semibold text-[#fb7185] hover:bg-[#e11d48]/10 disabled:opacity-50"
               >
-                Salir / Cerrar sesión
+                Salir / Borrar token
               </button>
             ) : (
               <span className="text-[11px] text-[#857ca1]">
-                Solo se mantiene en memoria durante esta sesión.
+                Se guarda en este navegador hasta borrar caché/historial.
               </span>
             )}
 
