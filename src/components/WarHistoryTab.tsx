@@ -7,7 +7,6 @@ import {
   Save,
   Search,
   Star,
-  X,
 } from 'lucide-react';
 import type { WarEntry } from '../types';
 import type { GitHubConfig } from '../utils/githubSync';
@@ -26,16 +25,12 @@ interface WarHistoryTabProps {
   onYearFilterChange: (value: string) => void;
   onResetFilters: () => void;
   githubConfig: GitHubConfig;
-  onChangeGitHubConfig: (next: GitHubConfig) => void;
-  onClearGitHubToken: () => void;
   onSaveWarEdit: (params: {
     war: WarEntry;
     stars: [string, string];
     size: string;
   }) => Promise<void>;
-  showGitHubModal: boolean;
   onOpenGitHubModal: () => void;
-  onCloseGitHubModal: () => void;
 }
 
 const PAGE_SIZE = 25;
@@ -69,12 +64,8 @@ export function WarHistoryTab({
   onYearFilterChange,
   onResetFilters,
   githubConfig,
-  onChangeGitHubConfig,
-  onClearGitHubToken,
   onSaveWarEdit,
-  showGitHubModal,
   onOpenGitHubModal,
-  onCloseGitHubModal,
 }: WarHistoryTabProps) {
   const [page, setPage] = useState(1);
   const [editingKey, setEditingKey] = useState<string | null>(null);
@@ -87,7 +78,7 @@ export function WarHistoryTab({
     text: string;
   } | null>(null);
 
-  const hasToken = Boolean(githubConfig.token.trim());
+  const hasToken = Boolean(githubConfig.verified && githubConfig.token.trim());
   const isGitHubReady = Boolean(
     hasToken && githubConfig.repo.trim().includes('/')
   );
@@ -280,9 +271,10 @@ export function WarHistoryTab({
       {/* Interactive Chart */}
       <WarStatsChart wars={wars} />
 
-      {/* Filter Controls + GitHub Token Editor + Table */}
-      <div className="rounded-xl border border-[#262038] bg-[#14111e]">
-        <div className="border-b border-[#262038] p-3.5 sm:p-4">
+      {/* Filter Controls + Disconnected War Result Cards */}
+      <div className="space-y-2">
+        <div className="rounded-xl border border-[#262038] bg-[#14111e]">
+          <div className={totalPages > 1 ? 'border-b border-[#262038] p-3.5 sm:p-4' : 'p-3.5 sm:p-4'}>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="relative w-full lg:max-w-sm">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#857ca1]" />
@@ -294,7 +286,7 @@ export function WarHistoryTab({
                   setPage(1);
                 }}
                 placeholder="Buscar alianza rival..."
-                className="w-full rounded-lg border border-[#262038] bg-[#0c0a12] py-2 pr-3 pl-9 text-sm text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none"
+                className="w-full rounded-xl border border-[#262038] bg-[#0c0a12] py-2 pr-3 pl-9 text-base text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -306,7 +298,7 @@ export function WarHistoryTab({
                   setPage(1);
                 }}
                 aria-label="Filtrar por resultado"
-                className="rounded-lg border border-[#262038] bg-[#0c0a12] px-2.5 py-2 text-xs font-medium text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:px-3 sm:text-sm"
+                className="rounded-xl border border-[#262038] bg-[#0c0a12] px-2.5 py-2 text-base font-medium text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:px-3 sm:text-sm"
               >
                 <option value="all">Todos los resultados</option>
                 <option value="win">Solo Victorias</option>
@@ -323,7 +315,7 @@ export function WarHistoryTab({
                   setPage(1);
                 }}
                 aria-label="Filtrar por tamaño"
-                className="rounded-lg border border-[#262038] bg-[#0c0a12] px-2.5 py-2 text-xs font-medium text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:px-3 sm:text-sm"
+                className="rounded-xl border border-[#262038] bg-[#0c0a12] px-2.5 py-2 text-base font-medium text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:px-3 sm:text-sm"
               >
                 <option value="all">Todos los tamaños</option>
                 {sizes.map((s) => (
@@ -340,7 +332,7 @@ export function WarHistoryTab({
                   setPage(1);
                 }}
                 aria-label="Filtrar por año"
-                className="rounded-lg border border-[#262038] bg-[#0c0a12] px-2.5 py-2 text-xs font-medium text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:px-3 sm:text-sm"
+                className="rounded-xl border border-[#262038] bg-[#0c0a12] px-2.5 py-2 text-base font-medium text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:px-3 sm:text-sm"
               >
                 <option value="all">Todos los años</option>
                 {years.map((y) => (
@@ -356,7 +348,7 @@ export function WarHistoryTab({
                   onResetFilters();
                   setPage(1);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#e5b84b]/50 bg-[#e5b84b]/10 px-3 py-2 text-xs font-semibold text-[#e5b84b] transition-colors hover:bg-[#e5b84b]/20"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#e5b84b]/50 bg-[#e5b84b]/10 px-3 py-2 text-xs font-semibold text-[#e5b84b] transition-colors hover:bg-[#e5b84b]/20"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                 <span>Restablecer filtros</span>
@@ -388,7 +380,7 @@ export function WarHistoryTab({
 
         {/* Top Pagination Bar */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-b border-[#262038] px-3.5 py-3 sm:px-4">
+          <div className="flex items-center justify-between px-3.5 py-3 sm:px-4">
             <button
               type="button"
               disabled={safePage <= 1}
@@ -414,10 +406,11 @@ export function WarHistoryTab({
             </button>
           </div>
         )}
+        </div>
 
         {/* High-Density Responsive War Rows */}
         {pageItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-[#262038] bg-[#14111e] px-6 py-16 text-center">
             <p className="font-display text-base font-bold text-[#f4f1f8]">
               Sin enfrentamientos coincidentes
             </p>
@@ -438,7 +431,7 @@ export function WarHistoryTab({
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[#262038]">
+          <div className="flex flex-col gap-2">
             {pageItems.map((war, idx) => {
               const resNum = parseSignedGlory(war.result);
               const isWin = resNum > 0;
@@ -450,7 +443,7 @@ export function WarHistoryTab({
               return (
                 <div
                   key={`${rowKey}-${idx}`}
-                  className="px-3.5 py-3.5 transition-colors hover:bg-[#191526] sm:px-4"
+                  className="w-full rounded-xl border border-[#262038] bg-[#14111e] px-3.5 py-3.5 transition-colors hover:border-[#3a2f56] hover:bg-[#191526] sm:px-4"
                 >
                   <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-12">
                     {/* Date & Size */}
@@ -484,7 +477,7 @@ export function WarHistoryTab({
                     </div>
 
                     {/* Stars & Signed Glory Outcome */}
-                    <div className="flex items-center justify-between gap-2 rounded-lg border border-[#262038] bg-[#0c0a12] px-3 py-2 md:col-span-3 md:flex-col md:items-center md:justify-center md:gap-1 md:py-1.5">
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-[#262038] bg-[#0c0a12] px-3 py-2 md:col-span-3 md:flex-col md:items-center md:justify-center md:gap-1 md:py-1.5">
                       <div className="flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
                         <span
                           className={
@@ -566,7 +559,7 @@ export function WarHistoryTab({
 
                   {/* Inline War Size & Stars Editor */}
                   {isEditing && canEditWar(war) && (
-                    <div className="mt-3 rounded-lg border border-[#3a2f56] bg-[#100d18] p-3">
+                    <div className="mt-3 rounded-xl border border-[#3a2f56] bg-[#14111e] p-3">
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 sm:items-end">
                         <div>
                           <label className="block text-[11px] font-medium text-[#a69ec0]">
@@ -578,7 +571,7 @@ export function WarHistoryTab({
                             value={draftStarsLeft}
                             onChange={(e) => setDraftStarsLeft(e.target.value)}
                             placeholder="ej. 75"
-                            className="mt-1 w-full rounded-md border border-[#262038] bg-[#0c0a12] px-2.5 py-1.5 font-mono text-xs text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#262038] bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:text-xs"
                           />
                         </div>
 
@@ -592,7 +585,7 @@ export function WarHistoryTab({
                             value={draftStarsRight}
                             onChange={(e) => setDraftStarsRight(e.target.value)}
                             placeholder="ej. 64"
-                            className="mt-1 w-full rounded-md border border-[#262038] bg-[#0c0a12] px-2.5 py-1.5 font-mono text-xs text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#262038] bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:text-xs"
                           />
                         </div>
 
@@ -607,7 +600,7 @@ export function WarHistoryTab({
                                 : '15 v 15'
                             }
                             onChange={(e) => setDraftSize(e.target.value)}
-                            className="mt-1 w-full rounded-md border border-[#262038] bg-[#0c0a12] px-2.5 py-1.5 font-mono text-xs text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none"
+                            className="mt-1 w-full rounded-xl border border-[#262038] bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] focus:border-[#8b5cf6] focus:outline-none sm:text-xs"
                           >
                             {SIZE_OPTIONS.map((opt) => (
                               <option key={opt} value={opt}>
@@ -653,7 +646,7 @@ export function WarHistoryTab({
 
         {/* Pagination Footer */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[#262038] px-3.5 py-3 sm:px-4">
+          <div className="flex items-center justify-between rounded-xl border border-[#262038] bg-[#14111e] px-3.5 py-3 sm:px-4">
             <button
               type="button"
               disabled={safePage <= 1}
@@ -677,129 +670,6 @@ export function WarHistoryTab({
               Siguiente
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
-          </div>
-        )}
-        {/* Modal Window for entering GitHub Token */}
-        {showGitHubModal && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="github-modal-title"
-          >
-            <div className="w-full max-w-md rounded-xl border border-[#3a2f56] bg-[#14111e] p-5 shadow-2xl">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3
-                    id="github-modal-title"
-                    className="font-display text-base font-bold text-[#e5b84b]"
-                  >
-                    Ingresar a Modo Edición (GitHub)
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#a69ec0]">
-                    Ingresa un token personal de GitHub con permiso{' '}
-                    <span className="font-mono text-[#c4b5fd]">
-                      Contents: Read &amp; Write
-                    </span>{' '}
-                    para habilitar la edición de tamaño y estrellas desde la última guerra ({MIN_EDITABLE_DATE}) en adelante.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onCloseGitHubModal}
-                  className="rounded p-1 text-[#857ca1] hover:text-[#f4f1f8]"
-                  aria-label="Cerrar ventana de token"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                <div>
-                  <label className="block text-xs font-medium text-[#a69ec0]">
-                    Token de GitHub (PAT)
-                  </label>
-                  <input
-                    type="password"
-                    value={githubConfig.token}
-                    onChange={(e) =>
-                      onChangeGitHubConfig({
-                        ...githubConfig,
-                        token: e.target.value,
-                      })
-                    }
-                    placeholder="ghp_... o github_pat_..."
-                    autoFocus
-                    className="mt-1 w-full rounded-lg border border-[#262038] bg-[#0c0a12] px-3 py-2 font-mono text-xs text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-medium text-[#a69ec0]">
-                      Repositorio (usuario/repo)
-                    </label>
-                    <input
-                      type="text"
-                      value={githubConfig.repo}
-                      onChange={(e) =>
-                        onChangeGitHubConfig({
-                          ...githubConfig,
-                          repo: e.target.value,
-                        })
-                      }
-                      placeholder="usuario/repositorio"
-                      className="mt-1 w-full rounded-lg border border-[#262038] bg-[#0c0a12] px-3 py-2 font-mono text-xs text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#a69ec0]">
-                      Rama
-                    </label>
-                    <input
-                      type="text"
-                      value={githubConfig.branch}
-                      onChange={(e) =>
-                        onChangeGitHubConfig({
-                          ...githubConfig,
-                          branch: e.target.value,
-                        })
-                      }
-                      placeholder="main"
-                      className="mt-1 w-full rounded-lg border border-[#262038] bg-[#0c0a12] px-3 py-2 font-mono text-xs text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-                {githubConfig.token ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClearGitHubToken();
-                      setEditingKey(null);
-                    }}
-                    className="rounded-lg border border-[#262038] px-3 py-2 text-xs font-semibold text-[#fb7185] hover:bg-[#e11d48]/10"
-                  >
-                    Salir / Borrar token
-                  </button>
-                ) : (
-                  <span className="text-[11px] text-[#857ca1]">
-                    Solo visible en este navegador.
-                  </span>
-                )}
-
-                <button
-                  type="button"
-                  onClick={onCloseGitHubModal}
-                  className="rounded-lg bg-[#8b5cf6] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#7c3aed]"
-                >
-                  Listo
-                </button>
-              </div>
-            </div>
           </div>
         )}
       </div>

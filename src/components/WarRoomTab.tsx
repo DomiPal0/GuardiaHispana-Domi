@@ -25,6 +25,8 @@ import type { WarPlan, WarPlayer } from '../types';
 interface WarRoomTabProps {
   plan: WarPlan;
   onChangePlan: (next: WarPlan) => void;
+  isEditor: boolean;
+  onSyncPlanToGitHub?: (nextPlan: WarPlan) => Promise<void>;
 }
 
 const SELECTION_STORAGE_KEY = 'guardia-hispana-war-selection-v1';
@@ -40,20 +42,29 @@ interface StoredSelectionState {
   showOnlySelected: boolean;
 }
 
-function loadSelectionState(players: WarPlayer[]): StoredSelectionState {
-  const validIds = new Set(players.map((p) => p.id));
+function loadSelectionState(plan: WarPlan): StoredSelectionState {
+  const validIds = new Set(plan.players.map((p) => p.id));
   try {
     const raw = localStorage.getItem(SELECTION_STORAGE_KEY);
-    if (!raw) return { selectedIds: [], showOnlySelected: false };
-    const parsed = JSON.parse(raw) as Partial<StoredSelectionState>;
-    const selectedIds = Array.isArray(parsed.selectedIds)
-      ? parsed.selectedIds.filter((id): id is string => typeof id === 'string' && validIds.has(id))
-      : [];
-    const showOnlySelected = Boolean(parsed.showOnlySelected && selectedIds.length >= 5);
-    return { selectedIds, showOnlySelected };
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StoredSelectionState>;
+      const selectedIds = Array.isArray(parsed.selectedIds)
+        ? parsed.selectedIds.filter((id): id is string => typeof id === 'string' && validIds.has(id))
+        : [];
+      const showOnlySelected = Boolean(parsed.showOnlySelected && selectedIds.length >= 5);
+      if (selectedIds.length > 0 || showOnlySelected) {
+        return { selectedIds, showOnlySelected };
+      }
+    }
   } catch {
-    return { selectedIds: [], showOnlySelected: false };
+    // Ignore storage errors
   }
+
+  const planSelected = Array.isArray(plan.selectedIds)
+    ? plan.selectedIds.filter((id): id is string => typeof id === 'string' && validIds.has(id))
+    : [];
+  const planShowOnly = Boolean(plan.showOnlySelected && planSelected.length >= 5);
+  return { selectedIds: planSelected, showOnlySelected: planShowOnly };
 }
 
 function slugifyId(name: string): string {
@@ -80,7 +91,12 @@ function formatObjectiveInput(prevValue: string, nextValue: string): string {
   return nextValue;
 }
 
-export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
+export function WarRoomTab({
+  plan,
+  onChangePlan,
+  isEditor,
+  onSyncPlanToGitHub,
+}: WarRoomTabProps) {
   const [bannerError, setBannerError] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState('');
   const [showEditHelpModal, setShowEditHelpModal] = useState(false);
@@ -91,14 +107,18 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
   const [showHelpModal, setShowHelpModal] = useState(false);
 
   const [selectedIds, setSelectedIds] = useState<string[]>(
-    () => loadSelectionState(plan.players).selectedIds
+    () => loadSelectionState(plan).selectedIds
   );
   const [showOnlySelected, setShowOnlySelected] = useState<boolean>(
-    () => loadSelectionState(plan.players).showOnlySelected
+    () => loadSelectionState(plan).showOnlySelected
   );
   const [isSelectingRoster, setIsSelectingRoster] = useState(false);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc' | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [syncNotice, setSyncNotice] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
   const [activeKeypadPlayerId, setActiveKeypadPlayerId] = useState<string | null>(null);
 
   const isCoarsePointer = useMemo(() => {
@@ -453,17 +473,39 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
     setIsSaved(false);
   };
 
-  const performSaveAssignments = () => {
-    onChangePlan({
+  const performSaveAssignments = async () => {
+    const nextPlan: WarPlan = {
       ...plan,
       updated_at: new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC',
+      selectedIds,
+      showOnlySelected,
       players: plan.players.map((p) => ({
         ...p,
         objective: p.objective.replace(/,\s*$/, '').trim(),
       })),
-    });
+    };
+    onChangePlan(nextPlan);
     setIsSaved(true);
     setShowMissingAssignmentsModal(false);
+    setSyncNotice(null);
+
+    if (isEditor && onSyncPlanToGitHub) {
+      try {
+        await onSyncPlanToGitHub(nextPlan);
+        setSyncNotice({
+          type: 'ok',
+          text: 'Asignaciones publicadas en GitHub para los visitantes.',
+        });
+      } catch (err) {
+        setSyncNotice({
+          type: 'err',
+          text:
+            err instanceof Error
+              ? `Guardado localmente. No se pudo publicar en GitHub: ${err.message}`
+              : 'Guardado localmente. No se pudo publicar en GitHub.',
+        });
+      }
+    }
   };
 
   const handleSaveAssignments = () => {
@@ -561,13 +603,14 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
         </div>
       </div>
 
-      {/* Main Responsive Split Grid: Roster Editor + Live WhatsApp Preview */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-        {/* Left: Player Roster & Objective Assignments */}
-        <div className="min-w-0 space-y-5 lg:col-span-7">
-          <div className="rounded-xl border border-[#262038] bg-[#14111e]">
-            {/* Box Header */}
-            <div className="space-y-3 border-b border-[#262038] p-3.5 sm:p-4">
+      {/* Main Responsive Split Grid: Visitors only see WhatsApp message & Share */}
+      {isEditor ? (
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
+          {/* Left: Player Roster & Objective Assignments */}
+          <div className="min-w-0 space-y-5 lg:col-span-7">
+            <div className="rounded-xl border border-[#262038] bg-[#14111e]">
+              {/* Box Header */}
+              <div className="space-y-3 border-b border-[#262038] p-3.5 sm:p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <Users className="h-4 w-4 shrink-0 text-[#a78bfa]" />
@@ -745,7 +788,7 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
                           )
                         }
                         placeholder="Objetivo (ej. 1, 5)"
-                        className={`touch-manipulation w-full rounded-md border bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] placeholder-[#857ca1] focus:outline-none md:text-xs ${
+                        className={`touch-manipulation w-full rounded-xl border bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] placeholder-[#857ca1] focus:outline-none md:text-xs ${
                           activeKeypadPlayerId === player.id
                             ? 'border-[#8b5cf6]'
                             : 'border-[#262038] focus:border-[#8b5cf6]'
@@ -813,7 +856,7 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
                               )
                             }
                             placeholder="ej. 1, 5"
-                            className={`touch-manipulation w-full rounded-md border bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] placeholder-[#857ca1] focus:outline-none md:text-xs ${
+                            className={`touch-manipulation w-full rounded-xl border bg-[#0c0a12] px-2.5 py-1.5 font-mono text-base text-[#f4f1f8] placeholder-[#857ca1] focus:outline-none md:text-xs ${
                               activeKeypadPlayerId === player.id
                                 ? 'border-[#8b5cf6]'
                                 : 'border-[#262038] focus:border-[#8b5cf6]'
@@ -884,7 +927,7 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
                   if (playerAdminNote) setPlayerAdminNote(null);
                 }}
                 placeholder="Nombre del jugador (ej. Magnus)..."
-                className="min-w-0 flex-1 rounded-lg border border-[#262038] bg-[#0c0a12] px-3 py-1.5 text-base text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none sm:text-sm"
+                className="min-w-0 flex-1 rounded-xl border border-[#262038] bg-[#0c0a12] px-3 py-1.5 text-base text-[#f4f1f8] placeholder-[#857ca1] focus:border-[#8b5cf6] focus:outline-none sm:text-sm"
               />
               <button
                 type="submit"
@@ -911,7 +954,7 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
           </div>
         </div>
 
-        {/* Right: WhatsApp Format Generator */}
+        {/* Right: WhatsApp Format Generator (Editor View) */}
         <div className="min-w-0 lg:col-span-5">
           <div className="rounded-xl border border-[#262038] bg-[#14111e] p-3.5 sm:p-5 lg:sticky lg:top-20">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -942,12 +985,54 @@ export function WarRoomTab({ plan, onChangePlan }: WarRoomTabProps) {
               </button>
             </div>
 
-            <pre className="mt-3 max-h-[520px] overflow-auto rounded-lg border border-[#262038] bg-[#0c0a12] p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap break-words text-[#f4f1f8]">
+            {syncNotice && (
+              <div
+                className={`mt-2.5 rounded-xl border px-3 py-1.5 text-xs ${
+                  syncNotice.type === 'ok'
+                    ? 'border-[#34d399]/40 bg-[#34d399]/10 text-[#34d399]'
+                    : 'border-[#fbbf24]/40 bg-[#fbbf24]/10 text-[#fbbf24]'
+                }`}
+              >
+                {syncNotice.text}
+              </div>
+            )}
+
+            <pre className="mt-3 max-h-[520px] overflow-auto rounded-xl border border-[#262038] bg-[#0c0a12] p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap break-words text-[#f4f1f8]">
               {whatsappMessage}
             </pre>
           </div>
         </div>
       </div>
+      ) : (
+        /* Visitor View: Only WhatsApp Message text box + Compartir mensaje */
+        <div className="mx-auto w-full max-w-3xl">
+          <div className="rounded-xl border border-[#262038] bg-[#14111e] p-3.5 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-base font-bold text-[#f4f1f8]">
+                  Mensaje WhatsApp
+                </h3>
+                <p className="mt-0.5 text-xs text-[#a69ec0]">
+                  Formato oficial listo para compartir en el grupo
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowShareModal(true)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#e5b84b] px-3.5 py-2 text-xs font-bold text-[#0c0a12] transition-colors hover:bg-[#f0c869]"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Compartir mensaje
+              </button>
+            </div>
+
+            <pre className="mt-3 max-h-[560px] overflow-auto rounded-xl border border-[#262038] bg-[#0c0a12] p-3.5 font-sans text-xs leading-relaxed whitespace-pre-wrap break-words text-[#f4f1f8]">
+              {whatsappMessage}
+            </pre>
+          </div>
+        </div>
+      )}
 
       {/* Modal: Editar jugador help */}
       {showEditHelpModal && (
