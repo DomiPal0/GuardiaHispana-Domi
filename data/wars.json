@@ -1,12 +1,36 @@
 {
-  "updated_at": "2026-12-05 21:04 UTC",
+  "updated_at": "2026-12-06 03:48 UTC",
   "refresh_pages": 1,
   "alliance": {
     "glory": "16,654",
-    "rank": "#438",
-    "division": "Iconic #277"
+    "rank": "#424",
+    "division": "Iconic #260"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Outcasts",
+      "date": "2026/12/06",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#438",
+        "glory": "16,654",
+        "division": "Iconic #277"
+      },
+      "right": {
+        "name": "Outcasts",
+        "rank": "#758",
+        "glory": "13,971",
+        "division": "Prestigious #192"
+      },
+      "result": "229",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs CORSARI ༒",
