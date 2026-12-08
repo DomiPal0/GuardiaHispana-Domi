@@ -1,12 +1,36 @@
 {
-  "updated_at": "2026-12-07 04:09 UTC",
+  "updated_at": "2026-12-08 02:44 UTC",
   "refresh_pages": 1,
   "alliance": {
-    "glory": "16,654",
-    "rank": "#423",
-    "division": "Iconic #260"
+    "glory": "17,023",
+    "rank": "#389",
+    "division": "Iconic #224"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Коты",
+      "date": "2026/12/08",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#423",
+        "glory": "17,023",
+        "division": "Iconic #260"
+      },
+      "right": {
+        "name": "Коты",
+        "rank": "#480",
+        "glory": "15,970",
+        "division": "Iconic #317"
+      },
+      "result": "369",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs Outcasts",
