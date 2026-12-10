@@ -1,12 +1,36 @@
 {
-  "updated_at": "2026-12-09 07:36 UTC",
+  "updated_at": "2026-12-10 03:53 UTC",
   "refresh_pages": 1,
   "alliance": {
-    "glory": "17,023",
-    "rank": "#392",
-    "division": "Iconic #226"
+    "glory": "17,245",
+    "rank": "#377",
+    "division": "Iconic #208"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs NEW BELARUS",
+      "date": "2026/12/10",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#392",
+        "glory": "17,245",
+        "division": "Iconic #226"
+      },
+      "right": {
+        "name": "NEW BELARUS",
+        "rank": "#702",
+        "glory": "14,452",
+        "division": "Prestigious #112"
+      },
+      "result": "222",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs Коты",
