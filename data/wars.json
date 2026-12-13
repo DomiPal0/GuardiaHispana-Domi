@@ -1,12 +1,36 @@
 {
-  "updated_at": "2026-12-12 12:16 UTC",
+  "updated_at": "2026-12-13 04:59 UTC",
   "refresh_pages": 1,
   "alliance": {
-    "glory": "17,245",
-    "rank": "#387",
-    "division": "Iconic #214"
+    "glory": "17,391",
+    "rank": "#375",
+    "division": "Iconic #204"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs ROMANIA TEAM",
+      "date": "2026/12/13",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#387",
+        "glory": "17,391",
+        "division": "Iconic #214"
+      },
+      "right": {
+        "name": "ROMANIA TEAM",
+        "rank": "#1022",
+        "glory": "12,791",
+        "division": "Prestigious #433"
+      },
+      "result": "146",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs NEW BELARUS",
