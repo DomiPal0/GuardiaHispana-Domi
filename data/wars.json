@@ -1,12 +1,36 @@
 {
-  "updated_at": "2026-12-14 10:38 UTC",
+  "updated_at": "2026-12-15 10:30 UTC",
   "refresh_pages": 1,
   "alliance": {
-    "glory": "17,391",
-    "rank": "#372",
-    "division": "Iconic #201"
+    "glory": "17,264",
+    "rank": "#385",
+    "division": "Iconic #208"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Злые фермеры",
+      "date": "2026/12/15",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#372",
+        "glory": "17,264",
+        "division": "Iconic #201"
+      },
+      "right": {
+        "name": "Злые фермеры",
+        "rank": "#312",
+        "glory": "18,351",
+        "division": "Iconic #141"
+      },
+      "result": "-127",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "Close War"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs ROMANIA TEAM",
