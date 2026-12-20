@@ -1,12 +1,36 @@
 {
-  "updated_at": "2026-12-19 17:26 UTC",
+  "updated_at": "2026-12-20 17:35 UTC",
   "refresh_pages": 1,
   "alliance": {
     "glory": "17,522",
-    "rank": "#379",
-    "division": "Iconic #193"
+    "rank": "#380",
+    "division": "Iconic #191"
   },
   "wars": [
+    {
+      "page": 1,
+      "title": "Guardia Hispana vs Black Commandos",
+      "date": "2026/12/20",
+      "left": {
+        "name": "Guardia Hispana",
+        "rank": "#379",
+        "glory": "17,522",
+        "division": "Iconic #193"
+      },
+      "right": {
+        "name": "Black Commandos",
+        "rank": "#18",
+        "glory": "26,009",
+        "division": "Triumphant #18"
+      },
+      "result": "-15",
+      "stars": [
+        "—",
+        "—"
+      ],
+      "size": "—",
+      "notes": "—"
+    },
     {
       "page": 1,
       "title": "Guardia Hispana vs INDONESIA JAYA",
